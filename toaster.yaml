@@ -1,0 +1,93 @@
+esphome:
+  name: nfc-toaster
+  friendly_name: NFC Toaster
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+  level: DEBUG
+
+api:
+  encryption:
+    key: YOUR_API_ENCRYPTION
+
+ota:
+  - platform: esphome
+    password: YOUR_OTA_PASSWORD
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+
+pn532_i2c:
+  id: nfc_reader
+  address: 0x24
+  update_interval: 1s
+
+  on_tag:
+    then:
+    - script.execute: blue_tag_blink
+    - homeassistant.tag_scanned: !lambda "return x;"
+    - logger.log:
+        format: "NFC tag recognized: %s"
+        args: ["x.c_str()"]
+
+output:
+  - platform: gpio
+    id: led_blue
+    pin: GPIO25
+
+  - platform: ledc
+    id: led_green
+    pin: GPIO26
+    frequency: 1000Hz
+
+light:
+  - platform: binary
+    id: blue_led
+    internal: true
+    output: led_blue
+
+  - platform: monochromatic
+    id: green_led
+    internal: true
+    output: led_green
+
+script:
+  - id: blue_tag_blink
+    mode: restart
+    then:
+      - repeat:
+          count: 3
+          then:
+            - light.turn_on: blue_led
+            - delay: 200ms
+            - light.turn_off: blue_led
+            - delay: 200ms
+
+interval:
+  - interval: 500ms
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(nfc_reader).status_has_error()
+                  || id(nfc_reader).status_has_warning();
+          then:
+            - light.turn_on: 
+               id: green_led
+               brightness: 25%
+            - delay: 150ms
+            - light.turn_off: green_led
+          else:
+            - light.turn_on: 
+               id: green_led
+               brightness: 25%
