@@ -10,5 +10,5 @@ Afterwards, you can create automations for each ID in Home Assistant (as usual).
 Enjoy!
 
 ... did you enjoy?
-My caffeine systems runs on too much blood, right now, so feel free to help out:
+My caffeine systems runs on too much blood at the moment, so feel free to help out:
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://www.buymeacoffee.com/papasbastelbude)
